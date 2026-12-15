@@ -34,6 +34,17 @@ ui <- navbarPage("Production Planning",
     "----",
     "Disaggregation",
     tabPanel("Square-root Disaggregation", disaggregation_ui("disaggregation"))
+  ),
+  navbarMenu("Facility Layout",
+    tabPanel("From-to Chart", from_to_chart_ui("from_to_chart")),
+    tabPanel("Assignment Model (Hungarian Method)", hungarian_method_ui("hungarian_method")),
+    tabPanel("Pairwise Exchange (CRAFT Idea)", pairwise_exchange_ui("pairwise_exchange"))
+  ),
+  navbarMenu("Facility Location",
+    tabPanel("Weighted Factor Rating", weighted_factor_rating_ui("weighted_factor_rating")),
+    tabPanel("Break-even Analysis", break_even_analysis_ui("break_even_analysis")),
+    tabPanel("Load-Distance and Centre of Gravity", load_distance_ui("load_distance")),
+    tabPanel("Single New Facility (Weighted Median and Weiszfeld)", single_facility_ui("single_facility"))
   )
 )
 
@@ -57,6 +68,15 @@ server <- function(input, output, session) {
   disaggregation_server("disaggregation", ap,
                         list("Chase plan" = chase, "Level plan" = level,
                              "Mixed plan" = mixed, "Linear programming" = lp))
+  # Facility layout
+  from_to_chart_server("from_to_chart")
+  hungarian_method_server("hungarian_method")
+  pairwise_exchange_server("pairwise_exchange")
+  # Facility location
+  weighted_factor_rating_server("weighted_factor_rating")
+  break_even_analysis_server("break_even_analysis")
+  load_distance_server("load_distance")
+  single_facility_server("single_facility")
 }
 
 shinyApp(ui, server)
