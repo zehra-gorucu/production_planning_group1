@@ -23,9 +23,18 @@ ip_num <- function(x, label, positive = FALSE) {
   
   ip_check(
     length(value) > 0 &&
-      all(is.finite(value)) &&
-      all(value >= 0),
-    paste(label, "must contain non-negative numbers.")
+      !anyNA(value),
+    paste(label, "is missing. Enter a number.")
+  )
+
+  ip_check(
+    all(is.finite(value)),
+    paste(label, "must be a finite number.")
+  )
+
+  ip_check(
+    all(value >= 0),
+    paste(label, "cannot be negative.")
   )
   
   if (positive) {
@@ -137,6 +146,47 @@ ip_read <- function(file, sheet = 1) {
   )
   
   df
+}
+
+# One-sentence policy summary shared by the EOQ, EPQ and discount modules,
+# e.g. "Order 200 units when the stock falls to 75 units; this happens
+# about every 4 weeks." When the lead time is longer than the cycle, the
+# trigger on hand is R - n Q and the n orders on the way are named.
+ip_policy_sentence <- function(item, verb, Q, R, outstanding, cycle,
+                               time_unit, cost, price = NULL) {
+
+  on_hand <- R - outstanding * Q
+
+  sentence <- sprintf(
+    "%s: %s %s units%s when the stock on hand falls to %s units",
+    item,
+    verb,
+    ip_fmt(Q, 0),
+    if (is.null(price)) "" else paste0(" at ", ip_fmt(price), " per unit"),
+    ip_fmt(on_hand, 0)
+  )
+
+  if (outstanding > 0) {
+    sentence <- paste0(
+      sentence,
+      sprintf(
+        " (%s %s already on the way; inventory position %s units)",
+        outstanding,
+        if (outstanding == 1) "order is" else "orders are",
+        ip_fmt(R, 0)
+      )
+    )
+  }
+
+  paste0(
+    sentence,
+    sprintf(
+      "; this happens about every %s %s(s) and costs %s per year.",
+      ip_fmt(cycle),
+      time_unit,
+      ip_fmt(cost)
+    )
+  )
 }
 
 ip_csv <- function(df, file) {
@@ -302,9 +352,10 @@ ip_lot <- function(
     
     orders <- D / Q
     
-    outstanding <- max(
-      0,
-      ceiling(lead / cycle - 1e-10) - 1
+    # Orders already on the way when a new order is placed:
+    # floor(tau / T), as in Nahmias (R = lambda * tau - floor(tau / T) * Q)
+    outstanding <- floor(
+      lead / cycle + 1e-10
     )
     
     on_hand_trigger <-
@@ -2454,16 +2505,16 @@ ip_server <- function(id, k) {
           
           tab$Time_unit <- input$display
           
-          tab$Outstanding_orders <- pmax(
-            
-            0,
-            
-            ceiling(
-              lead *
-                tab$Orders_per_year -
-                1e-10
-            ) - 1
+          tab$Outstanding_orders <- floor(
+            lead *
+              tab$Orders_per_year +
+              1e-10
           )
+
+          tab$On_hand_trigger <-
+            tab$Reorder_point -
+            tab$Outstanding_orders *
+            tab$Candidate_quantity
           
           best <- tab[
             which.min(
@@ -2487,22 +2538,16 @@ ip_server <- function(id, k) {
                 best$Reorder_point -
                 D * lead,
               
-              summary = sprintf(
-                
-                paste(
-                  "%s: order %.0f units at %s per unit",
-                  "when inventory position reaches %.0f,",
-                  "about every %.2f %s(s),",
-                  "for an annual cost of %s."
-                ),
-                
-                item,
-                best$Candidate_quantity,
-                ip_fmt(best$Unit_price),
-                best$Reorder_point,
-                best$Cycle,
-                input$display,
-                ip_fmt(best$Total_annual_cost)
+              summary = ip_policy_sentence(
+                item = item,
+                verb = "Order",
+                Q = best$Candidate_quantity,
+                R = best$Reorder_point,
+                outstanding = best$Outstanding_orders,
+                cycle = best$Cycle,
+                time_unit = input$display,
+                cost = best$Total_annual_cost,
+                price = best$Unit_price
               ),
               
               note = paste(
@@ -2611,35 +2656,20 @@ ip_server <- function(id, k) {
           D * lead
         
         recommended <- tab[2, ]
-        
-        summary <- sprintf(
-          
-          paste(
-            "%s: %s %.0f units when inventory",
-            "position reaches %.0f units,",
-            "approximately every %.2f %s(s),",
-            "at an annual cost of %s."
-          ),
-          
-          item,
-          
-          if (k == "epq") {
-            "release a production lot of"
+
+        summary <- ip_policy_sentence(
+          item = item,
+          verb = if (k == "epq") {
+            "Start a production run of"
           } else {
-            "order"
+            "Order"
           },
-          
-          recommended$Quantity,
-          
-          recommended$Reorder_point,
-          
-          recommended$Cycle,
-          
-          input$display,
-          
-          ip_fmt(
-            recommended$Total_annual_cost
-          )
+          Q = recommended$Quantity,
+          R = recommended$Reorder_point,
+          outstanding = recommended$Outstanding_orders,
+          cycle = recommended$Cycle,
+          time_unit = input$display,
+          cost = recommended$Total_annual_cost
         )
         
         detail <- data.frame(

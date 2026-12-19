@@ -70,7 +70,6 @@ single_facility_ui <- function(id) {
   shiny::sidebarLayout(
     shiny::sidebarPanel(
       shiny::h3("Single New Facility"),
-      shiny::helpText("Layout version 2: stacked coordinate tables."),
       shiny::helpText("Minimize total weighted distance using the rectilinear weighted median or Euclidean Weiszfeld method."),
       shiny::selectInput(ns("example"), "Lecture example", c("Five suppliers (weighted median)" = "suppliers", "University (Examples 10.5 and 10.8)" = "university")),
       shiny::textAreaInput(ns("points"), "Existing points (name, x, y, weight)", sf_example(), rows = 9),

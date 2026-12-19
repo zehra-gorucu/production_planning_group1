@@ -1542,88 +1542,91 @@
   },
   "files": {
     "AGGREGATE_PLANNING_TR.md": {
-      "checksum": "9f1651659c22a39fd75fcd60d1e6862f"
+      "checksum": "e58d024d5b6c320c13db25f599326c9f"
     },
     "app.R": {
-      "checksum": "df8cc414754b3960b30ec6a5aa684305"
+      "checksum": "547adadd8d4e7b3c4090beca445aa84b"
     },
     "INTEGRATION_TR.md": {
-      "checksum": "39a30572b6bde5a5b55a58bdb1e8de00"
+      "checksum": "2300cbc7318162caa0134f204ad0a176"
     },
     "R/ap_utils.R": {
-      "checksum": "c094c3eb7766d9a0577f9139444bb940"
+      "checksum": "4e543b101afbba4f3864f0cddab33da7"
     },
     "R/box_jenkins.R": {
-      "checksum": "377d8cf7751b5f4107e43468bc190e88"
+      "checksum": "810ac5418f443bc9afc585a1c0e14f8f"
     },
     "R/break_even_analysis.R": {
-      "checksum": "25229e9ba8d28492c7db12bb180bc241"
+      "checksum": "6a16310dbf00248ab83b783f407936d9"
     },
     "R/chase_plan.R": {
-      "checksum": "2aea5268fe831e29d5f891708bca82fb"
+      "checksum": "2f789ca7f698d29da467f63f290eed67"
     },
     "R/disaggregation.R": {
-      "checksum": "4f2dec7d2d0a00484201825883501e63"
+      "checksum": "295854f171173b3d0951a1888cbe9f43"
     },
     "R/exponential_smoothing.R": {
-      "checksum": "4b5ed22838168e720adfd70d6dc6ef18"
+      "checksum": "dab4c66b85de1e842fd076c91b879a30"
     },
     "R/forecast_utils.R": {
-      "checksum": "045b15d44d28cc483bdddeed1f1cad8c"
+      "checksum": "f7be747d1c0c7cf18545a8b8b3da9819"
     },
     "R/from_to_chart.R": {
-      "checksum": "087aae6dd7626720cc4e213a2d76a2b4"
+      "checksum": "9715b5dcf1329bf5cb30fededcae1850"
     },
     "R/holt.R": {
-      "checksum": "0e5431204af74e7dcc567ccff08fb4b4"
+      "checksum": "3d766c0c0efbef56ad9309fd2bd2b4dd"
     },
     "R/hungarian_method.R": {
-      "checksum": "9e79be0dd8f2b420be5a023f994b5989"
+      "checksum": "b9a0d4315d5345a385f00df81860e064"
+    },
+    "R/inventory_planning.R": {
+      "checksum": "d00fbf89502b375d86c9473e2129b712"
     },
     "R/learning_curve.R": {
-      "checksum": "94060c86f773746a608454c7e7a35e8b"
+      "checksum": "2f7d97cfcdb8feb5dc10c2986d43e53b"
     },
     "R/level_plan.R": {
-      "checksum": "dbda5c27268e34f2e26078ef625cb777"
+      "checksum": "6e3817e52719b82be390af86f3e0d014"
     },
     "R/linear_programming.R": {
-      "checksum": "d3fb6e8d6310ac2d07b95958e14cffbb"
+      "checksum": "5870c08dce1b166784a1838b8f78795e"
     },
     "R/load_distance.R": {
-      "checksum": "1493a4c6167e4210fed35a4e93b18797"
+      "checksum": "63bd6f6ea547271bfa9087a709a93ffd"
     },
     "R/mixed_plan.R": {
-      "checksum": "44d4f7cc9042aedff042ce06cfe779f7"
+      "checksum": "127b17c78fa15df2f9971a59ca647619"
     },
     "R/moving_average.R": {
-      "checksum": "be341636ec8981a6c203ec162dde784b"
+      "checksum": "2463fa15cd8caf5487bcdc97f0b00ceb"
     },
     "R/pairwise_exchange.R": {
-      "checksum": "1b183c5782ad29cff70dc3aab69f0a0f"
+      "checksum": "01e78c3439e9712471548f1ee78186c6"
     },
     "R/seasonal_decomposition.R": {
-      "checksum": "22c5447c7a8228e5b61830ff34d52982"
+      "checksum": "44a0e39518c8ac5ba92b393a94976840"
     },
     "R/seasonal_factors.R": {
-      "checksum": "2c2924ceb1bbea2d643aea3aa1f6cb88"
+      "checksum": "624e6b1f7ecffc8c2c152bf52c737367"
     },
     "R/single_facility.R": {
-      "checksum": "108a69dca19dcfdcb0b22575188e990b"
+      "checksum": "1177138bcdc94593ab715b39a7305205"
     },
     "R/transportation_method.R": {
-      "checksum": "9fa1842a0e84193237aca28d0995bc03"
+      "checksum": "988a448622f8e2fbd907d27410c535aa"
     },
     "R/weighted_factor_rating.R": {
-      "checksum": "2fabe11a1e36f731c1831bf8c54f7f88"
+      "checksum": "7d603413670f487eb25b252213e6e15e"
     },
     "R/weighted_moving_average.R": {
-      "checksum": "21387faf7a7fa52880ddaf15dc55f351"
+      "checksum": "f99e760258b1d274314be908f9f2be34"
     },
     "R/winters.R": {
-      "checksum": "8a3ebb7b173755aa2008893b5c60e65d"
+      "checksum": "527b56a1864fcd9f97b400d61e37baef"
     },
     "README.md": {
-      "checksum": "3f9876fab0de96fb89735a9366a6ea66"
+      "checksum": "c627a19cd573179487a755cd29d6316b"
     }
   },
   "users": null

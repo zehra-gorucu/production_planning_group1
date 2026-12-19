@@ -45,7 +45,9 @@ ui <- navbarPage("Production Planning",
     tabPanel("Break-even Analysis", break_even_analysis_ui("break_even_analysis")),
     tabPanel("Load-Distance and Centre of Gravity", load_distance_ui("load_distance")),
     tabPanel("Single New Facility (Weighted Median and Weiszfeld)", single_facility_ui("single_facility"))
-  )
+  ),
+  # Inventory planning: ABC, EOQ, EPQ, all-units discount, newsvendor
+  inventory_menu()
 )
 
 server <- function(input, output, session) {
@@ -77,6 +79,8 @@ server <- function(input, output, session) {
   break_even_analysis_server("break_even_analysis")
   load_distance_server("load_distance")
   single_facility_server("single_facility")
+  # Inventory planning
+  inventory_server()
 }
 
 shinyApp(ui, server)
