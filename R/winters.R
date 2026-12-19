@@ -119,6 +119,14 @@ fc_winters <- function(D, N, alpha, beta, gamma, initial, h = 1,
       seasonal[t] <- gamma * (D[t] - level[t]) + (1 - gamma) * old_seasonal
     }
     latest_seasonal[pos] <- seasonal[t]
+    # Nahmias Section 2.9: norm the latest N factors after every update
+    # (sum to N in the multiplicative model, to 0 in the additive model).
+    latest_seasonal <- if (type == "multiplicative") {
+      latest_seasonal * N / sum(latest_seasonal)
+    } else {
+      latest_seasonal - mean(latest_seasonal)
+    }
+    seasonal[t] <- latest_seasonal[pos]
     level_prev <- level[t]
     trend_prev <- trend[t]
   }
@@ -325,7 +333,7 @@ winters_server <- function(id) {
       }
 
       h <- fc_int(input$h, N)
-      from <- fc_int(input$from, 1)
+      from <- fc_from(input$from, length(D))
       if (identical(input$parameter_mode, "best")) {
         criterion <- input$crit
         sr <- tryCatch(

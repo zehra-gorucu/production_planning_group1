@@ -42,7 +42,7 @@ exp_smoothing_ui <- function(id) {
                                "Enter manually" = "manual")),
       conditionalPanel(
         "input.init == 'regression'", ns = ns,
-        numericInput(ns("k"), "Regression baseline: first k periods (empty = all data)",
+        numericInput(ns("k"), "Regression baseline: first k periods (empty = first half of the data)",
                      value = NA, min = 2, step = 1)
       ),
       conditionalPanel(
@@ -76,13 +76,13 @@ exp_smoothing_server <- function(id) {
       D <- s$values
       n <- length(D)
       h <- fc_int(input$h, 1)
-      from <- fc_int(input$from, 1)
+      from <- fc_from(input$from, length(D))
       notes <- character(0)
       search <- NULL
 
       # Initial value
       if (identical(input$init, "regression")) {
-        reg <- fc_regression(D, fc_int(input$k, n, 2))
+        reg <- fc_regression(D, min(n, fc_int(input$k, max(2, floor(n / 2)), 2)))
         S0 <- reg$a
         notes <- c(notes, sprintf(
           "Initial value from regression on periods 1 to %d: D = %s + %s t, so S0 = %s.",

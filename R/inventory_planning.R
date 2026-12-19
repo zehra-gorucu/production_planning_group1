@@ -121,20 +121,52 @@ ip_read <- function(file, sheet = 1) {
       grepl(";", first_line, fixed = TRUE)
     ) ";" else ","
     
+    # Files saved by Excel on a Turkish Windows are not UTF-8 (code page
+    # 1254); reading them as UTF-8 would silently drop rows.
+    raw_lines <- readLines(
+      file$datapath,
+      warn = FALSE,
+      encoding = "bytes"
+    )
+
+    encoding <- if (
+      all(validUTF8(raw_lines))
+    ) "UTF-8-BOM" else "CP1254"
+
     df <- read.csv(
       file$datapath,
       sep = separator,
       check.names = FALSE,
       colClasses = "character",
       stringsAsFactors = FALSE,
-      fileEncoding = "UTF-8-BOM"
+      fileEncoding = encoding
     )
-    
+
+    # Local number formats: "2,5" (decimal comma) in ';' files and
+    # "1,200" (thousands separator) in ',' files become plain numbers.
+    num_like <- function(x) {
+      x <- trimws(x)
+      if (separator == ";") {
+        sub("^(-?[0-9]*),([0-9]+)$", "\\1.\\2", x)
+      } else {
+        gsub("(?<=[0-9]),(?=[0-9]{3}(\\D|$))", "", x, perl = TRUE)
+      }
+    }
+
+    df[] <- lapply(df, num_like)
+
   } else {
-    
+
     stop("Supported file types are CSV, XLS and XLSX.")
   }
-  
+
+  # Drop completely empty rows (";;" lines, formatted blank Excel rows).
+  if (nrow(df) > 0) {
+    filled <- !is.na(as.matrix(df)) &
+      nzchar(trimws(as.matrix(df)))
+    df <- df[rowSums(filled) > 0, , drop = FALSE]
+  }
+
   ip_check(
     nrow(df) > 0 && ncol(df) >= 2,
     "The uploaded file must include headers and data."
@@ -585,7 +617,7 @@ ip_discount <- function(
     Minimum_quantity = lower,
     Maximum_quantity = upper,
     Unit_price = price,
-    Annual_holding_rate = holding,
+    Annual_holding_cost_per_unit = holding,
     EOQ = eoq,
     Realizable = realizable,
     Candidate_quantity = candidate,
@@ -713,7 +745,7 @@ ip_news <- function(
     )
     
     ip_check(
-      abs(sum(probability) - 1) < 1e-7,
+      abs(sum(probability) - 1) < 0.005,
       "The probabilities must sum to 1."
     )
     
@@ -2366,13 +2398,21 @@ ip_server <- function(id, k) {
               
               summary = sprintf(
                 paste(
-                  "%s: order %.0f units before the",
-                  "selling period for an expected",
-                  "mismatch cost of %s."
+                  "%s: stock up to %s units%s, so order %s units",
+                  "before the selling period; expected",
+                  "mismatch cost %s."
                 ),
-                
+
                 item,
-                tab$Order_quantity[2],
+                ip_fmt(tab$Available_inventory[2], 0),
+                if (tab$Starting_inventory[1] > 0) {
+                  paste0(
+                    " (you already have ",
+                    ip_fmt(tab$Starting_inventory[1], 0),
+                    ")"
+                  )
+                } else "",
+                ip_fmt(tab$Order_quantity[2], 0),
                 ip_fmt(
                   tab$Expected_mismatch_cost[2]
                 )
@@ -2394,6 +2434,8 @@ ip_server <- function(id, k) {
                 ),
                 
                 "| Existing inventory is treated as paid for.",
+                "The order quantity is rounded up to a whole unit;",
+                "the table shows the cost of the rounded policy.",
                 
                 if (normal) {
                   "The untruncated normal demand model is used."
@@ -3115,7 +3157,7 @@ ip_server <- function(id, k) {
                     r$K / x
                 ) +
                 
-                tab$Annual_holding_rate[i] *
+                tab$Annual_holding_cost_per_unit[i] *
                 (
                   x / 2 + r$buffer
                 )
@@ -3148,11 +3190,11 @@ ip_server <- function(id, k) {
             
             ylim = yr,
             
-            log = "y",
+            xaxs = "r",
             
             xlab = "Order quantity",
             
-            ylab = "Annual cost (log scale)",
+            ylab = "Total annual cost",
             
             main = "All-Units Quantity Discount"
           )

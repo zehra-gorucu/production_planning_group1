@@ -164,6 +164,9 @@ transportation_method_ui <- function(id) {
       ),
       textInput(ns("sc_units"), "Subcontracting capacity per period (units)", "500"),
       helpText("Unit costs and the holding cost come from Plan Setup."),
+      helpText("As in the transportation tableau, holding cost counts only units carried",
+               "between periods; the required ending inventory is not charged, so totals",
+               "can differ from the other plans by holding cost × ending inventory."),
       hr(),
       radioButtons(ns("show"), "Tableau shown",
                    choices = c("North-west corner (starting solution)" = "Northwest corner",
@@ -223,6 +226,8 @@ transportation_method_server <- function(id, setup) {
         rt_cap <- parse(input$rt_units, "Regular-time capacity")
       } else {
         workers <- parse(input$workforce, "Workforce")
+        validate(need(all(abs(workers - round(workers)) < 1e-9),
+                      "Enter whole numbers of workers."))
         rt_cap <- s$kn * workers
       }
       ot_cap <- if (identical(input$ot_mode, "units")) parse(input$ot_units, "Overtime capacity") else {
@@ -232,7 +237,11 @@ transportation_method_server <- function(id, setup) {
       sc_cap <- parse(input$sc_units, "Subcontracting capacity")
       # With payroll costing, regular time is paid for every worker-day, so
       # using a regular-time unit costs nothing extra in the tableau.
-      rt_cost <- if (!is.null(workers) && identical(s$costs$reg_basis, "worker_day")) 0 else s$costs$reg
+      # Payroll costing ($ per worker-day): with a workforce entered the payroll is
+      # charged in ap_transport_plan; with unit capacities convert it to $ per unit.
+      rt_cost <- if (identical(s$costs$reg_basis, "worker_day")) {
+        if (!is.null(workers)) 0 else s$costs$reg / s$K
+      } else s$costs$reg
       tp <- tryCatch(ap_transport_build(s, rt_cap, ot_cap, sc_cap, rt_cost),
                      error = function(e) validate(need(FALSE, conditionMessage(e))))
       list(s = s, tp = tp, workers = workers, rt_cost = rt_cost)

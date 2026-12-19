@@ -243,7 +243,7 @@ box_jenkins_server <- function(id) {
       D <- s$values
       n <- length(D)
       h <- fc_int(input$h, 10)
-      from <- fc_int(input$from, 1)
+      from <- fc_from(input$from, length(D))
       notes <- character(0)
       search <- NULL
 
@@ -324,7 +324,7 @@ box_jenkins_server <- function(id) {
         label = label, series_name = s$name, D = D, F = fit$fitted,
         future = fit$future, from = from, extra = extra,
         notes = notes, search = search, bj = fit,
-        ljung = fc_bj_ljung_box(fit$residuals[-seq_len(max(1, fit$burn))], order[1], order[3])
+        ljung = fc_bj_ljung_box((if (fit$burn > 0) fit$residuals[-seq_len(fit$burn)] else fit$residuals), order[1], order[3])
       )
     })
 

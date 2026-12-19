@@ -1545,7 +1545,7 @@
       "checksum": "e58d024d5b6c320c13db25f599326c9f"
     },
     "app.R": {
-      "checksum": "547adadd8d4e7b3c4090beca445aa84b"
+      "checksum": "4ee691e70ef4643137b3168b7c6363ff"
     },
     "INTEGRATION_TR.md": {
       "checksum": "2300cbc7318162caa0134f204ad0a176"
@@ -1554,10 +1554,10 @@
       "checksum": "4e543b101afbba4f3864f0cddab33da7"
     },
     "R/box_jenkins.R": {
-      "checksum": "810ac5418f443bc9afc585a1c0e14f8f"
+      "checksum": "3b74c39a5d616bf415800cc9240c6a30"
     },
     "R/break_even_analysis.R": {
-      "checksum": "6a16310dbf00248ab83b783f407936d9"
+      "checksum": "23b53d9dfaedd8fd2027da8f2354dc92"
     },
     "R/chase_plan.R": {
       "checksum": "2f789ca7f698d29da467f63f290eed67"
@@ -1566,22 +1566,22 @@
       "checksum": "295854f171173b3d0951a1888cbe9f43"
     },
     "R/exponential_smoothing.R": {
-      "checksum": "dab4c66b85de1e842fd076c91b879a30"
+      "checksum": "3870b7d683caef8e8665be0d601f1892"
     },
     "R/forecast_utils.R": {
-      "checksum": "f7be747d1c0c7cf18545a8b8b3da9819"
+      "checksum": "1cb27f7366a6aa287fb6989211c3d34b"
     },
     "R/from_to_chart.R": {
       "checksum": "9715b5dcf1329bf5cb30fededcae1850"
     },
     "R/holt.R": {
-      "checksum": "3d766c0c0efbef56ad9309fd2bd2b4dd"
+      "checksum": "72e9161c96be6facb2c4853afd5a41dc"
     },
     "R/hungarian_method.R": {
       "checksum": "b9a0d4315d5345a385f00df81860e064"
     },
     "R/inventory_planning.R": {
-      "checksum": "d00fbf89502b375d86c9473e2129b712"
+      "checksum": "97d4127ee526b3ca5a26b7bfe8e275cb"
     },
     "R/learning_curve.R": {
       "checksum": "2f7d97cfcdb8feb5dc10c2986d43e53b"
@@ -1593,37 +1593,37 @@
       "checksum": "5870c08dce1b166784a1838b8f78795e"
     },
     "R/load_distance.R": {
-      "checksum": "63bd6f6ea547271bfa9087a709a93ffd"
+      "checksum": "a7f3ab693d60842a1c38e22dc3137ebe"
     },
     "R/mixed_plan.R": {
       "checksum": "127b17c78fa15df2f9971a59ca647619"
     },
     "R/moving_average.R": {
-      "checksum": "2463fa15cd8caf5487bcdc97f0b00ceb"
+      "checksum": "a947f6c15bf0f855ed5755be7917b79f"
     },
     "R/pairwise_exchange.R": {
-      "checksum": "01e78c3439e9712471548f1ee78186c6"
+      "checksum": "bf563f63640ef9f35812a5ebd0a52225"
     },
     "R/seasonal_decomposition.R": {
-      "checksum": "44a0e39518c8ac5ba92b393a94976840"
+      "checksum": "f0107b4ac89fad26b0fbfa0853c41a6c"
     },
     "R/seasonal_factors.R": {
-      "checksum": "624e6b1f7ecffc8c2c152bf52c737367"
+      "checksum": "115f09b154c4e5cf9b4f9381eb779c39"
     },
     "R/single_facility.R": {
-      "checksum": "1177138bcdc94593ab715b39a7305205"
+      "checksum": "33aa493f7befaefdad82dbaeb5de3ed6"
     },
     "R/transportation_method.R": {
-      "checksum": "988a448622f8e2fbd907d27410c535aa"
+      "checksum": "090dd4061122638bc7ea63af1dbf1f54"
     },
     "R/weighted_factor_rating.R": {
       "checksum": "7d603413670f487eb25b252213e6e15e"
     },
     "R/weighted_moving_average.R": {
-      "checksum": "f99e760258b1d274314be908f9f2be34"
+      "checksum": "d1166b7929ca80cf88a70ac7b508ae72"
     },
     "R/winters.R": {
-      "checksum": "527b56a1864fcd9f97b400d61e37baef"
+      "checksum": "6031d7123bc3699de232c52322b890ee"
     },
     "README.md": {
       "checksum": "c627a19cd573179487a755cd29d6316b"

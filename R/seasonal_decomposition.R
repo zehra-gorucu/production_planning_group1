@@ -196,7 +196,7 @@ seasonal_decomposition_server <- function(id) {
         error = function(e) validate(need(FALSE, conditionMessage(e)))
       )
       h <- fc_int(input$h, N)
-      from <- fc_int(input$from, 1)
+      from <- fc_from(input$from, length(D))
       future <- fc_decomposition_forecast(fit, n, h)
       all_t <- seq_len(n + h)
       all_position <- ((all_t - 1L) %% N) + 1L

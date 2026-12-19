@@ -1,6 +1,6 @@
 # Assignment 4 - Facility Layout: Pairwise exchange (CRAFT idea).
 # Default data: Facility Layout lecture, Example 10.4, slide 43.
-# The assignment requires all pairwise centroid swaps, not geometric CRAFT.
+# Simplified CRAFT: all pairwise centroid swaps; department shapes are not recomputed.
 
 pairwise_exchange_cost <- function(coords, flow) {
   dx <- abs(outer(coords[, 1], coords[, 1], "-"))
@@ -66,7 +66,7 @@ pairwise_exchange_ui <- function(id) {
     shiny::mainPanel(
       shiny::h3("Pairwise exchange results"),
       shiny::textOutput(ns("summary")),
-      shiny::helpText("Cost = sum of directed flow times rectilinear distance. A negative change means a saving. Ties are resolved by the first pair in input order. The final layout is a pairwise local optimum, not necessarily a global optimum."),
+      shiny::helpText("Cost = sum of directed flow times rectilinear distance. A negative change means a saving. Ties are resolved by the first pair in input order. The final layout is a pairwise local optimum, not necessarily a global optimum. With the default data, iteration 1 matches the textbook; later iterations differ because the textbook recomputes the centroids after each exchange (final cost 2,530)."),
       shiny::h4("Accepted exchanges"), shiny::tableOutput(ns("steps")),
       shiny::h4("Final centroid coordinates"), shiny::tableOutput(ns("coordinates_out")),
       shiny::plotOutput(ns("layout_plot"), height = "320px"),

@@ -91,7 +91,7 @@ load_distance_server <- function(id) {
       weighted <- sweep(d, 2L, p$Load, "*")
       scores <- rowSums(weighted)
       shiny::validate(shiny::need(all(is.finite(scores)), "Inputs are too large to compute load-distance scores."))
-      best <- scores == min(scores)
+      best <- abs(scores - min(scores)) <= 1e-9 * max(1, abs(min(scores)))
       list(p = p, candidates = candidates, weighted = weighted, scores = scores,
            best = best, ord = order(scores, seq_along(scores)))
     })
@@ -119,8 +119,13 @@ load_distance_server <- function(id) {
       t
     }, digits = 4)
     output$gravity_summary <- shiny::renderText({
-      g <- gravity()
-      paste0("Centre of gravity: (", fmt(g$x), ", ", fmt(g$y), ") | Total load: ", fmt(g$total, 2))
+      g <- gravity(); p <- existing()
+      dx <- abs(p$x - g$x); dy <- abs(p$y - g$y)
+      eu <- identical(input$metric, "eucl")
+      d <- if (eu) sqrt(dx^2 + dy^2) else dx + dy
+      paste0("Centre of gravity: (", fmt(g$x), ", ", fmt(g$y), ") | Total load: ", fmt(g$total, 2),
+             " | Load-distance score at the centre of gravity (", if (eu) "Euclidean" else "rectilinear",
+             "): ", fmt(sum(p$Load * d), 2))
     })
     output$gravity <- shiny::renderTable({
       p <- existing(); g <- gravity()

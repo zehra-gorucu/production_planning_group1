@@ -1,5 +1,8 @@
 library(shiny)
 
+# Show R's own error messages in English, whatever the user's locale.
+Sys.setenv(LANGUAGE = "en")
+
 ui <- navbarPage("Production Planning",
   tabPanel("Learning Curve", learning_ui("learning")),
   navbarMenu("Forecasting",

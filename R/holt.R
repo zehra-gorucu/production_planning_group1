@@ -69,7 +69,7 @@ holt_ui <- function(id) {
                                "Enter manually" = "manual")),
       conditionalPanel(
         "input.init == 'regression'", ns = ns,
-        numericInput(ns("k"), "Regression baseline: first k periods (empty = all data)",
+        numericInput(ns("k"), "Regression baseline: first k periods (empty = first half of the data)",
                      value = NA, min = 2, step = 1)
       ),
       conditionalPanel(
@@ -108,13 +108,13 @@ holt_server <- function(id) {
       D <- s$values
       n <- length(D)
       h <- fc_int(input$h, 4)
-      from <- fc_int(input$from, 1)
+      from <- fc_from(input$from, length(D))
       notes <- character(0)
       search <- NULL
 
       # Initial values
       if (identical(input$init, "regression")) {
-        reg <- fc_regression(D, fc_int(input$k, n, 2))
+        reg <- fc_regression(D, min(n, fc_int(input$k, max(2, floor(n / 2)), 2)))
         S0 <- reg$a
         G0 <- reg$b
         init_src <- sprintf("Regression on periods 1 to %d", reg$k)

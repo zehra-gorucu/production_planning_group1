@@ -59,7 +59,7 @@ moving_average_server <- function(id) {
       D <- s$values
       n <- length(D)
       h <- fc_int(input$h, 1)
-      from <- fc_int(input$from, 1)
+      from <- fc_from(input$from, length(D))
       notes <- character(0)
       search <- NULL
 

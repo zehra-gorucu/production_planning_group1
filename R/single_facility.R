@@ -22,7 +22,9 @@ sf_median <- function(z, w, nm) {
   if (k < length(pos) && cp[k] == half) hi <- z[pos[k+1L]]
   list(lo = lo, hi = hi, table = data.frame(Point = nm, Coordinate = z,
        Weight = w, `Cumulative weight` = cw,
-       Status = ifelse(seq_along(z) == pos[k], "Median", ""), check.names = FALSE))
+       Status = ifelse(seq_along(z) == pos[k], "Median",
+                ifelse(hi != lo & seq_along(z) == pos[min(k + 1L, length(pos))], "Median (upper end)", "")),
+       check.names = FALSE))
 }
 
 sf_weiszfeld <- function(p, w, tol = 1e-8, max_iter = 1000L) {
@@ -54,6 +56,18 @@ sf_weiszfeld <- function(p, w, tol = 1e-8, max_iter = 1000L) {
       }
       eta <- at_weight/r
       next_x <- (1-eta)*next_x + eta*x
+    }
+    # When the optimum is an existing point, plain Weiszfeld only creeps towards it.
+    # Test the optimality condition at the nearest existing point and stop there if it holds.
+    kk <- which.min(distance(next_x))
+    dk <- sqrt(rowSums(sweep(p[-kk, , drop = FALSE], 2L, p[kk, ], "-")^2))
+    if (all(dk > 0)) {
+      pull <- colSums(sweep(p[-kk, , drop = FALSE], 2L, p[kk, ], "-") * (wn[-kk] / dk))
+      if (sqrt(sum(pull^2)) <= wn[kk]) {
+        hist[nrow(hist)+1L, ] <- list(i, p[kk, 1L], p[kk, 2L], cost(p[kk, ]), sqrt(sum((p[kk, ]-x)^2)))
+        x <- p[kk, ]
+        converged <- TRUE; note <- "Optimality condition met at an existing point."; break
+      }
     }
     step <- sqrt(sum((next_x-x)^2))
     hist[nrow(hist)+1L, ] <- list(i, next_x[1L], next_x[2L], cost(next_x), step)

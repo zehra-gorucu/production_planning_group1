@@ -86,7 +86,7 @@ break_even_analysis_server <- function(id) {
       mid <- lo + (hi - lo) / 2
       mid[length(mid)] <- tail(lo, 1) + max(1, tail(lo, 1) * 0.1)
       shiny::validate(shiny::need(all(is.finite(mid)) && all(is.finite(cost_at(max(mid)))), "Inputs create volumes or costs outside the numeric range."))
-      intervals <- data.frame(`From volume` = lo, `To volume` = ifelse(is.infinite(hi), "No upper limit", fmt(hi)),
+      intervals <- data.frame(`From volume` = fmt(lo), `To volume` = ifelse(is.infinite(hi), "No upper limit", fmt(hi)),
         `Cheapest site(s)` = vapply(mid, function(x) paste(sites[winners(x)], collapse = "; "), character(1)), check.names = FALSE)
       xmax <- max(c(1, q, active)) * 1.2
       shiny::validate(shiny::need(is.finite(xmax) && all(is.finite(cost_at(xmax))), "The plot range is too large."))

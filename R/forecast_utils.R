@@ -73,8 +73,12 @@ fc_read_file <- function(path, filename, sheet = NULL) {
     n_tab   <- lengths(regmatches(first, gregexpr("\t", first)))
     sep <- if (n_tab > max(n_semi, n_comma)) "\t" else if (n_semi > n_comma) ";" else ","
     dec <- if (sep == ";") "," else "."
+    # Excel on a Turkish Windows saves CSV files in code page 1254, not UTF-8;
+    # reading such a file as UTF-8 silently returns no rows.
+    raw_lines <- readLines(path, warn = FALSE, encoding = "bytes")
+    enc <- if (all(validUTF8(raw_lines))) "UTF-8-BOM" else "CP1254"
     df <- utils::read.csv(path, sep = sep, dec = dec, check.names = FALSE,
-                          stringsAsFactors = FALSE, fileEncoding = "UTF-8-BOM")
+                          stringsAsFactors = FALSE, fileEncoding = enc)
   } else {
     stop("Unsupported file type '.", ext, "'. Please upload .xlsx, .xls or .csv.")
   }
@@ -131,7 +135,12 @@ fc_data_server <- function(input, output, session) {
     }
     validate(need(!is.null(input$file),
                   "Please upload an Excel or CSV file (or choose 'Example data')."))
-    sheet <- if (is_excel(input$file$name)) input$sheet else NULL
+    # A sheet chosen for an earlier file may not exist in the new one.
+    sheet <- NULL
+    if (is_excel(input$file$name)) {
+      sheets <- tryCatch(readxl::excel_sheets(input$file$datapath), error = function(e) character(0))
+      sheet <- if (!is.null(input$sheet) && input$sheet %in% sheets) input$sheet else 1
+    }
     tryCatch(
       fc_read_file(input$file$datapath, input$file$name, sheet),
       error = function(e) validate(need(FALSE, paste("Could not read the file:",
@@ -178,6 +187,13 @@ fc_common_ui <- function(ns, horizon_default = 1, horizon_label = "Number of fut
 fc_int <- function(x, default, lower = 1) {
   if (is.null(x) || length(x) == 0 || is.na(x)) return(default)
   max(lower, as.integer(round(x)))
+}
+
+# First period used in the error measures; must lie inside the series.
+fc_from <- function(x, n) {
+  from <- fc_int(x, 1)
+  validate(need(from <= n, sprintf("'Measure errors from period' must be at most %d.", n)))
+  from
 }
 
 # Autocorrelations and the simple season-length suggestion used by the

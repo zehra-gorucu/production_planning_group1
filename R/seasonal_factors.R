@@ -79,7 +79,7 @@ seasonal_factors_server <- function(id) {
       s <- series()
       D <- s$values
       n <- length(D)
-      from <- fc_int(input$from, 1)
+      from <- fc_from(input$from, length(D))
       notes <- character(0)
       search <- NULL
 
