@@ -5,9 +5,9 @@ Aggregate Planning (Assignment 3) modülleri için `AGGREGATE_PLANNING_TR.md` do
 ## Eklenen dosyalar
 
 - `R/seasonal_decomposition.R`: Hareketli ortalamalarla klasik mevsimsel ayrıştırma.
-- `R/winters.R`: Toplamsal ve çarpımsal Winters (üçlü üstel düzeltme).
-- `R/box_jenkins.R`: AR, MA, ARMA ve ARIMA modelleri; manuel veya AIC/BIC tabanlı
-  p-d-q seçimi, tahmin aralıkları ve artık tanıları.
+- `R/winters.R`: Çarpımsal Winters (üçlü üstel düzeltme).
+- `R/box_jenkins.R`: AR, MA, ARMA ve ARIMA modelleri; p, d, q elle
+  girilir veya MAD/MSE/MAPE değerine göre aranır; ACF/PACF ve artık grafikleri.
 
 Her dosyada önce Shiny'den bağımsız hesaplama fonksiyonları, sonra UI ve server
 modülleri bulunur. Bu düzen projedeki `seasonal_factors.R`, `holt.R` ve
@@ -46,11 +46,9 @@ box_jenkins_server("box_jenkins")
 4. `Forecasting > Seasonal series` menüsünden yöntemi seçin.
 5. Örnek veri kullanın veya Excel/CSV yükleyin.
 6. Mevsim uzunluğu N'yi girin ya da otokorelasyon önerisini seçin.
-7. Model tipini seçin. Mevsim etkisi seri seviyesiyle büyüyorsa çarpımsal,
-   yaklaşık sabit büyüklükteyse toplamsal model uygundur.
-8. Winters için alpha, beta ve gamma değerlerini girin veya hata ölçütüne göre
+7. Winters için alpha, beta ve gamma değerlerini girin veya hata ölçütüne göre
    aratın.
-9. Grafikleri, MAD/MSE/MAPE tablosunu, dönem ayrıntılarını ve gelecek dönem
+8. Grafikleri, MAD/MSE/MAPE tablosunu, dönem ayrıntılarını ve gelecek dönem
    tahminlerini kontrol edin.
 
 Box-Jenkins için:
@@ -58,14 +56,14 @@ Box-Jenkins için:
 1. `Forecasting > Box-Jenkins > AR, MA, ARMA and ARIMA` sekmesini açın.
 2. AR, MA, ARMA veya ARIMA model ailesini seçin.
 3. p, d ve q değerlerini elle girin veya `Search for the best order` seçeneğini
-   kullanarak AIC/BIC ile aratın.
-4. Tahmin ufkunu belirleyin ve katsayılar, %95 tahmin aralıkları, ACF/PACF,
-   artık ACF'si ile Ljung-Box sonucunu inceleyin.
+   kullanarak hata ölçütüne göre aratın.
+4. Tahmin ufkunu belirleyin ve katsayılar, ACF/PACF ve artık
+   grafiklerini inceleyin.
 
 ## Yöntem özeti
 
 Seasonal Decomposition; merkezlenmiş hareketli ortalamayı, ham mevsimsel
-oran/farkları, normalize edilmiş mevsim katsayılarını ve mevsimsellikten
+oranları, normalize edilmiş mevsim katsayılarını ve mevsimsellikten
 arındırılmış doğrusal trendi ayrı ayrı gösterir.
 
 Winters; ilk mevsimleri hareketli ortalama ayrıştırmasıyla başlatır. Başlatma

@@ -4,7 +4,7 @@ library(shiny)
 Sys.setenv(LANGUAGE = "en")
 
 ui <- navbarPage("Production Planning",
-  tabPanel("Learning Curve", learning_ui("learning")),
+  tabPanel("Home", home_ui()),
   navbarMenu("Forecasting",
     "Stationary series",
     tabPanel("Moving Average", moving_average_ui("moving_average")),
@@ -20,7 +20,10 @@ ui <- navbarPage("Production Planning",
     tabPanel("Winters' Method", winters_ui("winters")),
     "----",
     "Box-Jenkins",
-    tabPanel("AR, MA, ARMA and ARIMA", box_jenkins_ui("box_jenkins"))
+    tabPanel("AR, MA, ARMA and ARIMA", box_jenkins_ui("box_jenkins")),
+    "----",
+    "Which method is best?",
+    tabPanel("Comparison of Methods", forecast_comparison_ui("forecast_comparison"))
   ),
   navbarMenu("Aggregate Planning",
     "Data and costs",
@@ -34,6 +37,9 @@ ui <- navbarPage("Production Planning",
     "Optimization",
     tabPanel("Linear Programming", linear_programming_ui("linear_programming")),
     tabPanel("Transportation Method", transportation_method_ui("transportation_method")),
+    "----",
+    "All plans together",
+    tabPanel("Plan Comparison", plan_comparison_ui("plan_comparison")),
     "----",
     "Disaggregation",
     tabPanel("Square-root Disaggregation", disaggregation_ui("disaggregation"))
@@ -54,7 +60,6 @@ ui <- navbarPage("Production Planning",
 )
 
 server <- function(input, output, session) {
-  learning_server("learning")
   moving_average_server("moving_average")
   weighted_ma_server("weighted_ma")
   exp_smoothing_server("exp_smoothing")
@@ -63,16 +68,20 @@ server <- function(input, output, session) {
   seasonal_decomposition_server("seasonal_decomposition")
   winters_server("winters")
   box_jenkins_server("box_jenkins")
+  forecast_comparison_server("forecast_comparison")
   # Aggregate planning: one setup (data, K, costs) shared by every method
   ap <- ap_setup_server("ap_setup")
   chase <- chase_plan_server("chase_plan", ap)
   level <- level_plan_server("level_plan", ap)
   mixed <- mixed_plan_server("mixed_plan", ap)
   lp <- linear_programming_server("linear_programming", ap)
-  transportation_method_server("transportation_method", ap)
+  transport <- transportation_method_server("transportation_method", ap)
   disaggregation_server("disaggregation", ap,
                         list("Chase plan" = chase, "Level plan" = level,
                              "Mixed plan" = mixed, "Linear programming" = lp))
+  plan_comparison_server("plan_comparison", ap,
+                         list("Chase plan" = chase, "Level plan" = level, "Mixed plan" = mixed,
+                              "Linear programming" = lp, "Transportation" = transport))
   # Facility layout
   from_to_chart_server("from_to_chart")
   hungarian_method_server("hungarian_method")

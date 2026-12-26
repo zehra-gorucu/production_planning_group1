@@ -54,11 +54,11 @@ weighted_ma_ui <- function(id) {
                                "Find the best N and weights" = "best")),
       conditionalPanel(
         "input.mode == 'manual'", ns = ns,
-        textInput(ns("w"), "Weights, most recent period first (comma separated)",
+        textInput(ns("w"), "Weights, most recent period first",
                   value = "3, 2, 1"),
         helpText("Example: '3, 2, 1' gives weight 3 to last period, 2 to two periods ago",
                  "and 1 to three periods ago. N = number of weights. Weights are divided",
-                 "by their sum.")
+                 "by their sum. Use semicolons with decimal commas: 0,5; 0,3; 0,2")
       ),
       conditionalPanel(
         "input.mode == 'best'", ns = ns,
@@ -73,7 +73,14 @@ weighted_ma_ui <- function(id) {
     mainPanel(
       fc_results_ui(
         ns,
-        extra = tagList(h4("Weights used"), tableOutput(ns("weights"))),
+        extra = tagList(
+          h4("Weights used"),
+          tableOutput(ns("weights")),
+          plotOutput(ns("weight_plot"), height = "280px"),
+          h4("Effect of the weights"),
+          plotOutput(ns("compare_plot"), height = "340px"),
+          p(class = "text-muted", "Larger weights on recent periods make the forecast follow a trend more closely than equal weights.")
+        ),
         method = tagList(
           p("More emphasis is placed on recent observations:"),
           p("$$F_{t} = \\frac{\\sum_{i=1}^{N} w_i D_{t-i}}{\\sum_{i=1}^{N} w_i}$$"),
@@ -89,25 +96,26 @@ weighted_ma_ui <- function(id) {
 # Server -----------------------------------------------------------------------
 weighted_ma_server <- function(id) {
   moduleServer(id, function(input, output, session) {
-    series <- fc_data_server(input, output, session)
+    series <- fc_data_server(input, output, session, gaps = "close")
 
     res <- reactive({
       s <- series()
       D <- s$values
       n <- length(D)
-      h <- fc_int(input$h, 1)
-      from <- fc_from(input$from, length(D))
-      notes <- character(0)
+      h <- fc_horizon(input$h, 1)
+      from <- fc_from(input$from, n)
+      notes <- s$notes
       search <- NULL
 
       if (identical(input$mode, "best")) {
         crit <- input$crit
-        Nmax <- min(fc_int(input$Nmax, 3, 2), 5, n - 2)
+        Nmax <- min(fc_whole(input$Nmax, "The largest N to try", 2, 5), n - 2)
         validate(need(Nmax >= 2, "The series is too short to search for weights."))
         common_from <- max(from, Nmax + 1)
         best_per_N <- lapply(2:Nmax, function(N) {
           W <- fc_weight_grid(N)
           sc <- fc_wma_search(D, W, common_from)
+          validate(need(any(is.finite(sc[, crit])), "The errors cannot be measured in these periods."))
           i <- which.min(sc[, crit])
           list(N = N, w = W[i, ], scores = sc[i, ])
         })
@@ -124,39 +132,60 @@ weighted_ma_server <- function(id) {
           best$N, paste(formatC(w, format = "f", digits = 2), collapse = ", "),
           crit, common_from, n))
         search <- list(
-          title = paste("Search for the best N and weights (criterion:", crit, ")"),
+          title = sprintf("Search for the best N and weights (criterion: %s)", crit),
           caption = sprintf("All candidates are compared over periods %d to %d.", common_from, n),
           plot = function() fc_plot_search_bar(tab$N, tab[[crit]], best$N, "N", crit),
           table = tab
         )
       } else {
-        w <- suppressWarnings(as.numeric(trimws(strsplit(input$w, "[,;[:space:]]+")[[1]])))
-        w <- w[!is.na(w)]
+        w <- fc_parse_list(input$w)
         validate(
           need(length(w) >= 1, "Please enter at least one weight, e.g. 3, 2, 1."),
+          need(!anyNA(w), "The weights must be numbers, e.g. 3, 2, 1.")
+        )
+        validate(
           need(all(w >= 0) && sum(w) > 0, "Weights must be non-negative and not all zero."),
           need(length(w) < n, sprintf("The number of weights must be smaller than the number of observations (%d).", n))
         )
       }
 
       fit <- fc_wma(D, w)
-      if (s$dropped > 0) notes <- c(notes, sprintf("%d empty / non-numeric cells were ignored.", s$dropped))
-
       list(label = sprintf("WMA(%d)", length(w)), series_name = s$name,
            D = D, F = fit$F, future = rep(fit$next_value, h), from = from,
-           extra = NULL, notes = notes, search = search, weights = w)
+           extra = NULL, notes = notes, warnings = s$warnings, search = search, weights = w,
+           ts_limit = input$ts_limit)
     })
 
     output$weights <- renderTable({
       r <- res()
       w <- r$weights
+      n <- length(r$D)
       data.frame(
-        Lag = sprintf("D(t-%d)", seq_along(w)),
+        Observation = sprintf("D(t-%d)", seq_along(w)),
         "Weight entered / found" = w,
-        "Normalized weight" = w / sum(w),
+        "Weight / sum of weights" = w / sum(w),
+        "Value for the next forecast" = r$D[n - seq_along(w) + 1],
+        "Weight x value" = w / sum(w) * r$D[n - seq_along(w) + 1],
         check.names = FALSE
       )
     }, digits = 3)
+
+    output$weight_plot <- renderPlot(execOnResize = TRUE, {
+      w <- res()$weights
+      fc_bars(w / sum(w), sprintf("D(t-%d)", seq_along(w)), xlab = "Observation (most recent first)",
+              ylab = "Weight / sum of weights", main = "Weights compared with equal weights (1/N)",
+              col = "#2C7BB6", hline = 1 / length(w), digits = 3,
+              legend = list(legend = c("Weight", "Equal weight 1/N"), col = c("#2C7BB6", "#3B3B3B"),
+                            pch = c(15, NA), pt.cex = 1.6, lty = c(NA, 2), lwd = 2))
+    })
+
+    output$compare_plot <- renderPlot(execOnResize = TRUE, {
+      r <- res()
+      N <- length(r$weights)
+      lines <- list(r$F, fc_wma(r$D, rep(1, N))$F)
+      names(lines) <- c(sprintf("WMA(%d)", N), sprintf("MA(%d), equal weights", N))
+      fc_plot_lines(r$D, lines, "Weighted and simple moving average", r$series_name)
+    })
 
     fc_results_server(output, session, res, "weighted_moving_average")
   })

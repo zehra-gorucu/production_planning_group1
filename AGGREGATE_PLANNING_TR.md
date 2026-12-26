@@ -29,11 +29,11 @@ Tüm yöntemler **Aggregate Planning** menüsündedir ve aynı **Plan Setup** ve
 | Yöntem | Kitap | Uygulama |
 | --- | --- | --- |
 | K | 245 / (76 × 22) = 0.14653 | 0.14653 |
-| Chase (tam işçi) | 755 işe alma, 145 çıkarma, $572,900 | 755, 145, $572,701 |
-| Level | 411 işçi, $580,460 | 411 işçi, $580,356 |
+| Chase (tam işçi) | 755 işe alma, 145 çıkarma, $572,900 | 755, 145, $572,900 |
+| Level | 411 işçi, $580,460 | 411 işçi, $580,460 |
 | LP optimum | $379,292.22 | $379,292.22 |
-| LP yukarı yuvarlama | 273 → 738 işçi, 465 / 27, $379,500 | aynı işçiler, $379,614 |
+| LP yukarı yuvarlama | 273 → 738 işçi, 465 / 27, $379,500 | aynı işçiler, $379,500 |
 
-Küçük maliyet farkları kitabın üretimi tam birime yuvarlamasından gelir.
-Slaytlardaki sabit işgücü örneğinde kesin değer 46.0025 işçidir; uygulama eksik
-üretim olmaması için 47'ye yuvarlar (slayt üretimi tam birime yuvarlayarak 46 kullanır).
+Plan Setup içindeki "Round whole-worker plans to whole units of production" seçeneği kitap ve
+slayt tablolarındaki yuvarlamayı uygular. Dosya yüklenince kapalı gelir; kapalıyken maliyetler
+birkaç yüz dolar farklı çıkabilir (ör. Densepack chase 572,701).
